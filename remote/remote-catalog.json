@@ -1,11 +1,21 @@
 {
   "version": "1.0.0",
-  "updatedAt": "2026-11-28",
+  "updatedAt": "2026-11-29",
+  "supportTelegram": "https://t.me/boejangga",
+  "appReleases": {
+    "windowsVersion": "1.0.0",
+    "windowsChangelog": "Versi awal ONE MAKER AI Desktop Pro + Cloud Sync HP + Auto-Update.",
+    "windowsDownloadUrl": "https://github.com/bujangga007/one-maker-ai-releases/releases/latest",
+    "androidVersion": "1.0.0",
+    "androidChangelog": "Versi Android Pro + Tombol Melayang 3-Tab + Multi-Slot API Key + Katalog Platform AI.",
+    "androidDownloadUrl": "https://github.com/bujangga007/one-maker-ai-releases/releases/latest"
+  },
   "announcement": {
     "id": "welcome-v1",
     "title": "Selamat Datang di ONE MAKER AI!",
-    "message": "Update Skill Claude & fitur baru akan otomatis masuk ke sini kapan saja tanpa perlu install ulang aplikasi."
+    "message": "Update Skill Claude, Katalog Platform AI, & notifikasi versi baru akan otomatis masuk ke sini. Butuh bantuan? Hubungi Telegram @boejangga."
   },
+  "extraPlatforms": [],
   "skills": [
     {
       "id": "remote-faceless-story-v1",
@@ -13,7 +23,7 @@
       "badge": "UPDATE ONLINE",
       "filename": "ONE_MAKER_AI_Faceless_Doc_SKILL.md",
       "description": "Skill khusus video narasi misteri, sejarah, fakta unik & investigasi untuk TikTok / YouTube Shorts (Hemat Token).",
-      "content": "---\nname: one-maker-ai-faceless-doc\ndescription: Skill Storytelling Faceless & Dokumenter Viral untuk ONE MAKER AI + Claude.\nversion: 1.0.0\n---\n\n# ONE MAKER AI — FACELESS & DOKUMENTER VIRAL SKILL\n\n## ATURAN BESI (HEMAT TOKEN)\n1. Saat dipanggil, langsung tanyakan topik singkat atau tawarkan 5 judul dokumenter potensial viral (ketik KASIH IDE).\n2. Tampilkan HANYA 5 judul singkat bernomor 1-5 tanpa penjelasan panjang.\n3. Setelah user memilih angka 1-5, langsung buat Storyboard 6 Scene sinematik + Narasi Voice Over (include Expression & SFX) tanpa prompt gambar/video.\n4. Tampilkan Preview Storyboard Visual + Menu A-E (COCOK, GANTI STYLE, IDE CERITA, REVISI SCENE, GANTI PREVIEW).\n5. Setelah user ketik COCOK -> minta upload voiceover -> konfirmasi -> tunggu user ketik IYA -> generate video sinkron + SFX.\n"
+      "content": "---\nname: one-maker-ai-faceless-doc\ndescription: Skill Storytelling Faceless & Dokumenter Viral untuk ONE MAKER AI + Claude.\nversion: 1.0.0\n---\n\n# ONE MAKER AI — FACELESS & DOKUMENTER VIRAL SKILL\n\n## ATURAN BESI (HEMAT TOKEN)\n1. Saat dipanggil, langsung tanyakan topik singkat atau tawarkan 5 judul dokumenter potensial viral (ketik KASIH IDE).\n2. Tampilkan HANYA 5 judul singkat bernomor 1-5 tanpa penjelasan panjang.\n3. Setelah user memilih angka 1-5, langsung buat Storyboard 6 Scene sinematik + Narasi Voice Over (include Expression <warmly>/<excited> & SFX) tanpa prompt gambar/video.\n4. Tampilkan Preview Storyboard Visual + Menu A-E (COCOK, GANTI STYLE, IDE CERITA, REVISI SCENE, GANTI PREVIEW).\n5. Setelah user ketik COCOK -> minta upload voiceover -> konfirmasi -> tunggu user ketik IYA -> generate video sinkron + SFX.\n"
     }
   ]
 }

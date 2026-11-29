@@ -3,12 +3,12 @@
   "updatedAt": "2026-11-29",
   "supportTelegram": "https://t.me/boejangga",
   "appReleases": {
-    "windowsVersion": "1.0.1",
+    "windowsVersion": "1.0.0",
     "windowsChangelog": "Versi awal ONE MAKER AI Desktop Pro + Cloud Sync HP + Auto-Update.",
     "windowsDownloadUrl": "https://github.com/bujangga007/one-maker-ai-releases/releases/latest",
-    "androidVersion": "1.0.1",
+    "androidVersion": "1.0.0",
     "androidChangelog": "Versi Android Pro + Tombol Melayang 3-Tab + Multi-Slot API Key + Katalog Platform AI.",
-    "androidDownloadUrl": "https://github.com/bujangga007/one-maker-ai-releases/releases/latest"
+    "androidDownloadUrl": "https://github.com/bujangga007/one-maker-ai-releases/releases/latest/download/app-debug.apk"
   },
   "announcement": {
     "id": "welcome-v1",

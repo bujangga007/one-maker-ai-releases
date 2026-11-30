@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ONE MAKER AI — Portal Admin Pusat</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: #060a14; color: #e2e8f0; padding: 20px; }
+    .wrap { max-width: 1020px; margin: 0 auto; }
+    .login-box { max-width: 420px; margin: 72px auto; background: #0c1220; border: 1px solid #1e293b; border-radius: 20px; padding: 28px; box-shadow: 0 24px 60px rgba(0,0,0,0.5); }
+    .card { background: #0c1220; border: 1px solid #1e293b; border-radius: 16px; padding: 18px; margin-bottom: 16px; }
+    h1 { margin: 0 0 6px; font-size: 21px; background: linear-gradient(90deg, #22d3ee, #a855f7); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .sub { color: #94a3b8; font-size: 13px; margin: 0 0 18px; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+    input, select, textarea { background: #070b14; border: 1px solid #334155; color: #fff; padding: 10px 12px; border-radius: 10px; font-size: 13px; width: 100%; outline: none; }
+    input:focus, select:focus, textarea:focus { border-color: #22d3ee; }
+    .row input, .row select { flex: 1; min-width: 160px; }
+    button { border: none; border-radius: 10px; padding: 10px 16px; font-weight: 700; cursor: pointer; font-size: 13px; }
+    .btn-primary { background: linear-gradient(90deg, #22d3ee, #a855f7); color: #020617; }
+    .btn-danger { background: rgba(244,63,94,0.18); color: #fda4af; border: 1px solid rgba(244,63,94,0.35); padding: 6px 10px; font-size: 11px; }
+    .btn-muted { background: #1e293b; color: #cbd5e1; padding: 6px 10px; font-size: 11px; }
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 10px; font-weight: 800; }
+    .b-active { background: rgba(16,185,129,0.2); color: #6ee7b7; }
+    .b-revoked { background: rgba(244,63,94,0.2); color: #fda4af; }
+    .b-win { background: rgba(56,189,248,0.2); color: #7dd3fc; }
+    .b-and { background: rgba(168,85,247,0.2); color: #d8b4fe; }
+    .lic-item { border: 1px solid #1e293b; border-radius: 12px; padding: 12px; margin-top: 10px; background: #070b14; }
+    .mono { font-family: ui-monospace, monospace; color: #38bdf8; font-weight: 700; }
+    .err { background: rgba(244,63,94,0.15); border: 1px solid rgba(244,63,94,0.4); color: #fda4af; padding: 10px 12px; border-radius: 10px; font-size: 12px; margin-bottom: 12px; display: none; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .stat-box { background: #0c1220; border: 1px solid #1e293b; border-radius: 14px; padding: 14px; }
+    .stat-val { font-size: 24px; font-weight: 900; color: #22d3ee; }
+    .stat-lbl { font-size: 11px; color: #94a3b8; margin-top: 2px; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .tab-btn { background: #0c1220; border: 1px solid #1e293b; color: #94a3b8; padding: 10px 16px; border-radius: 12px; font-weight: 800; font-size: 13px; cursor: pointer; }
+    .tab-btn.active { background: linear-gradient(90deg, rgba(34,211,238,0.2), rgba(168,85,247,0.2)); border-color: #22d3ee; color: #fff; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <!-- LOGIN PORTAL ADMIN -->
+  <div id="loginView" class="login-box">
+    <h1>ONE MAKER AI</h1>
+    <p class="sub">Portal Admin Pusat — Lisensi, Tutorial, Skill OTA &amp; Affiliate</p>
+    <div id="loginErr" class="err"></div>
+    <form onsubmit="handleAdminLogin(event)">
+      <div style="margin-bottom:12px;">
+        <label style="font-size:12px;color:#94a3b8;display:block;margin-bottom:5px;">Username Admin</label>
+        <input id="loginUser" required autocomplete="username" placeholder="Masukkan username admin" value="admin" />
+      </div>
+      <div style="margin-bottom:16px;">
+        <label style="font-size:12px;color:#94a3b8;display:block;margin-bottom:5px;">Password Admin</label>
+        <input id="loginPass" type="password" required autocomplete="current-password" placeholder="Masukkan password admin" />
+      </div>
+      <button type="submit" id="loginBtn" class="btn-primary" style="width:100%;padding:12px;">Masuk Dashboard Admin</button>
+    </form>
+    <div style="margin-top:14px;text-align:center;">
+      <button type="button" class="btn-muted" style="width:100%;padding:8px;font-size:12px;" onclick="toggleResetHelp()">🔑 Lupa / Reset Password Admin?</button>
+    </div>
+    <div id="resetHelpBox" class="hidden" style="margin-top:12px;padding:12px;border-radius:12px;background:#070b14;border:1px solid #334155;font-size:12px;line-height:1.5;">
+      <div style="color:#38bdf8;font-weight:800;margin-bottom:6px;">Reset Password Aman (Via Supabase)</div>
+      <div style="color:#94a3b8;margin-bottom:8px;">
+        Password bawaan awal: <span class="mono">admin</span> / <span class="mono">onemaker2026</span>.<br/>
+        Jika lupa password, isi password baru di bawah lalu salin &amp; Run di <b>Supabase SQL Editor</b>:
+      </div>
+      <input id="resetNewPass" placeholder="Ketik password baru (mis. rahasia2026)" value="onemaker2026" style="margin-bottom:8px;font-size:12px;padding:8px;" />
+      <button type="button" class="btn-primary" style="width:100%;padding:8px;font-size:12px;" onclick="copyResetSql()">📋 Salin SQL Reset Password</button>
+    </div>
+  </div>
+
+  <!-- DASHBOARD ADMIN 4 TAB -->
+  <div id="dashView" class="wrap hidden">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+      <div>
+        <h1>ONE MAKER AI — Portal Admin Pusat</h1>
+        <p class="sub" style="margin:0;">Login sebagai <strong id="adminLabel" style="color:#22d3ee;">admin</strong> • Perubahan Tutorial, Skill &amp; Affiliate langsung LIVE tanpa update aplikasi!</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn-muted" onclick="toggleChangePassModal()">🔑 Ganti Password</button>
+        <button class="btn-muted" onclick="refreshAllTabs()">🔄 Refresh Semua</button>
+        <button class="btn-danger" onclick="logoutAdmin()">Keluar</button>
+      </div>
+    </div>
+
+    <!-- PANEL GANTI PASSWORD ADMIN -->
+    <div id="changePassCard" class="card hidden" style="border-color:#22d3ee;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong>🔑 Ganti Username &amp; Password Portal Admin</strong>
+        <button class="btn-muted" onclick="toggleChangePassModal()">Tutup</button>
+      </div>
+      <div class="row">
+        <input id="cpNewUser" placeholder="Username Baru (kosongkan jika tetap)" />
+        <input id="cpOldPass" type="password" placeholder="Password Lama" />
+        <input id="cpNewPass" type="password" placeholder="Password Baru (min. 4 karakter)" />
+        <button class="btn-primary" onclick="handleChangeAdminPassword()">Simpan Password Baru</button>
+      </div>
+      <div id="cpMsg" style="margin-top:8px;font-size:12px;"></div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" id="tabBtn-license" onclick="switchTab('license')">🔑 Lisensi &amp; Perangkat</button>
+      <button class="tab-btn" id="tabBtn-tutorial" onclick="switchTab('tutorial')">🎓 Kelola Tutorial</button>
+      <button class="tab-btn" id="tabBtn-skill" onclick="switchTab('skill')">✨ Kelola Skill Claude</button>
+      <button class="tab-btn" id="tabBtn-affiliate" onclick="switchTab('affiliate')">🤝 Kelola Affiliate</button>
+    </div>
+
+    <!-- TAB 1: LISENSI -->
+    <div id="tab-license">
+      <div class="stats">
+        <div class="stat-box"><div class="stat-val" id="stTotal">0</div><div class="stat-lbl">Total License Key</div></div>
+        <div class="stat-box"><div class="stat-val" id="stActive" style="color:#34d399;">0</div><div class="stat-lbl">Lisensi Aktif</div></div>
+        <div class="stat-box"><div class="stat-val" id="stDevices" style="color:#c084fc;">0</div><div class="stat-lbl">Perangkat Terhubung (PC/HP)</div></div>
+      </div>
+
+      <div class="card">
+        <strong>+ Generate License Key Baru (1 PC Windows + 1 HP Android)</strong>
+        <div class="row">
+          <input id="buyerName" placeholder="Nama Pembeli" />
+          <input id="buyerEmail" placeholder="Email Pembeli (opsional)" />
+          <select id="planType">
+            <option value="LIFETIME">LIFETIME (Permanen)</option>
+            <option value="YEARLY">1 Tahun (365 Hari)</option>
+            <option value="MONTHLY">1 Bulan (30 Hari)</option>
+            <option value="TRIAL">Trial 3 Hari</option>
+          </select>
+          <button class="btn-primary" onclick="createLicense()">Generate Key</button>
+        </div>
+        <div id="createdMsg" style="margin-top:10px;font-size:13px;color:#6ee7b7;"></div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <strong>Daftar Lisensi &amp; Slot Perangkat Aktif</strong>
+          <div style="display:flex;gap:8px;align-items:center;flex:1;justify-content:flex-end;min-width:220px;">
+            <input id="searchBox" oninput="renderFilteredLicenses()" placeholder="Cari nama pembeli, kode OMAI, atau ID perangkat..." style="max-width:320px;padding:7px 11px;font-size:12px;" />
+            <button class="btn-muted" onclick="loadLicenses()">Refresh</button>
+          </div>
+        </div>
+        <div id="list"></div>
+      </div>
+    </div>
+
+    <!-- TAB 2: TUTORIAL VIDEO OTA -->
+    <div id="tab-tutorial" class="hidden">
+      <div class="card">
+        <strong>+ Tambah Video Tutorial Baru (Langsung Tampil di Windows &amp; Android!)</strong>
+        <div class="row">
+          <input id="tutTitle" placeholder="Judul Video Tutorial (mis. Cara Pakai Tombol Melayang Android)" />
+          <input id="tutCat" placeholder="Kategori (mis. Android, Windows, Prompt Studio)" value="Umum" style="max-width:220px;" />
+        </div>
+        <div class="row">
+          <input id="tutUrl" placeholder="Link Video YouTube (Unlisted/Public) atau Google Drive" />
+        </div>
+        <div class="row">
+          <textarea id="tutDesc" rows="2" placeholder="Deskripsi singkat isi video (opsional)..."></textarea>
+        </div>
+        <div style="margin-top:10px;">
+          <button class="btn-primary" onclick="addTutorial()">+ Publikasikan Video Tutorial</button>
+        </div>
+      </div>
+      <div class="card">
+        <strong>Daftar Video Tutorial Aktif (<span id="tutCount">0</span>)</strong>
+        <div id="tutList" style="margin-top:10px;"></div>
+      </div>
+    </div>
+
+    <!-- TAB 3: SKILL CLAUDE OTA -->
+    <div id="tab-skill" class="hidden">
+      <div class="card">
+        <strong>+ Tambah Skill Motion Graphic / Claude Baru (Langsung Masuk ke Aplikasi Pembeli!)</strong>
+        <div class="row">
+          <input id="skName" placeholder="Nama Skill (mis. Skill Animasi 3D Viral v2)" />
+          <input id="skFile" placeholder="Nama File .md (mis. ONE_MAKER_AI_3D_Viral_SKILL.md)" />
+          <input id="skBadge" placeholder="Badge" value="UPDATE ONLINE" style="max-width:170px;" />
+        </div>
+        <div class="row">
+          <input id="skDesc" placeholder="Deskripsi singkat kegunaan skill..." />
+        </div>
+        <div class="row">
+          <textarea id="skContent" rows="6" placeholder="Tempel isi lengkap file SKILL.md di sini..."></textarea>
+        </div>
+        <div style="margin-top:10px;">
+          <button class="btn-primary" onclick="addSkill()">+ Publikasikan Skill OTA</button>
+        </div>
+      </div>
+      <div class="card">
+        <strong>Daftar Skill Online Aktif (<span id="skCount">0</span>)</strong>
+        <div id="skList" style="margin-top:10px;"></div>
+      </div>
+    </div>
+
+    <!-- TAB 4: SMART AFFILIATE HUB (LYNK.ID) -->
+    <div id="tab-affiliate" class="hidden">
+      <div class="card">
+        <strong>🤝 Pengaturan Menu Affiliate (Terhubung ke Lynk.id — Langsung Live!)</strong>
+        <div style="margin-top:10px;display:grid;gap:10px;">
+          <div>
+            <label style="font-size:11px;color:#94a3b8;">Judul Utama Banner Affiliate</label>
+            <input id="affHeadline" placeholder="Gabung Program Affiliate ONE MAKER AI — Komisi Hingga 30%!" />
+          </div>
+          <div>
+            <label style="font-size:11px;color:#94a3b8;">Keterangan Komisi</label>
+            <input id="affCommission" placeholder="Komisi hingga 30% per penjualan · Pencairan otomatis via Lynk.id" />
+          </div>
+          <div class="row" style="margin-top:0;">
+            <div>
+              <label style="font-size:11px;color:#94a3b8;">Link Halaman Affiliate Lynk.id Anda</label>
+              <input id="affLynkUrl" placeholder="https://lynk.id/username-bos" />
+            </div>
+            <div>
+              <label style="font-size:11px;color:#94a3b8;">Link Folder Bahan Promosi (Google Drive, opsional)</label>
+              <input id="affPromoUrl" placeholder="https://drive.google.com/drive/folders/..." />
+            </div>
+          </div>
+          <div>
+            <label style="font-size:11px;color:#94a3b8;">Produk Lain di Lynk.id (Format: Nama Produk | Komisi | URL — 1 baris per produk)</label>
+            <textarea id="affProducts" rows="4" placeholder="Kalkulator Aksara Pro | Komisi 30% | https://lynk.id/...&#10;Aplikasi Lainnya | Komisi 25% | https://lynk.id/..."></textarea>
+          </div>
+          <div>
+            <button class="btn-primary" onclick="saveAffiliateConfig()">💾 Simpan &amp; Publikasikan Info Affiliate</button>
+            <span id="affMsg" style="margin-left:10px;font-size:12px;color:#6ee7b7;"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SB_URL = "https://gpnkujwcbttzbepxlzqj.supabase.co";
+    const SB_PUB = "sb_publishable_IZv59NbiK4XHf0QhBWZEoA_GQWQuVmZ";
+    const $ = (id) => document.getElementById(id);
+
+    let sessionCreds = null;
+    try { sessionCreds = JSON.parse(sessionStorage.getItem("om_admin_session") || "null"); } catch (_) {}
+
+    function switchTab(name) {
+      ["license", "tutorial", "skill", "affiliate"].forEach((t) => {
+        $("tab-" + t).classList.toggle("hidden", t !== name);
+        $("tabBtn-" + t).classList.toggle("active", t === name);
+      });
+    }
+
+    async function callRpc(fn, body) {
+      const res = await fetch(`${SB_URL}/rest/v1/rpc/${fn}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", apikey: SB_PUB },
+        body: JSON.stringify(body || {}),
+      });
+      return res.json().catch(() => ({ ok: false, error: "Respon server tidak valid (HTTP " + res.status + ")" }));
+    }
+
+    async function handleAdminLogin(e) {
+      e.preventDefault();
+      $("loginErr").style.display = "none";
+      $("loginBtn").textContent = "Memverifikasi...";
+      const u = $("loginUser").value.trim();
+      const p = $("loginPass").value.trim();
+      const res = await callRpc("admin_portal_login", { p_admin_user: u, p_admin_pass: p });
+      $("loginBtn").textContent = "Masuk Dashboard Admin";
+      if (!res.ok) {
+        $("loginErr").textContent = res.error || "Login gagal.";
+        $("loginErr").style.display = "block";
+        return;
+      }
+      sessionCreds = { u, p };
+      sessionStorage.setItem("om_admin_session", JSON.stringify(sessionCreds));
+      showDashboard();
+    }
+
+    function logoutAdmin() {
+      sessionCreds = null;
+      sessionStorage.removeItem("om_admin_session");
+      $("dashView").classList.add("hidden");
+      $("loginView").classList.remove("hidden");
+      $("loginPass").value = "";
+    }
+
+    function showDashboard() {
+      $("loginView").classList.add("hidden");
+      $("dashView").classList.remove("hidden");
+      $("adminLabel").textContent = sessionCreds.u;
+      refreshAllTabs();
+    }
+
+    function refreshAllTabs() {
+      loadLicenses();
+      loadDynamicContent();
+    }
+
+    async function copyKey(key) {
+      try { await navigator.clipboard.writeText(key); alert("✓ Tersalin: " + key); } catch (_) {}
+    }
+
+    // ---- LISENSI ----
+    let cachedLicenses = [];
+    function formatLastSeen(iso) {
+      if (!iso) return "-";
+      try { return new Date(iso).toLocaleString("id-ID", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }); }
+      catch (_) { return iso; }
+    }
+
+    async function createLicense() {
+      const res = await callRpc("admin_generate_license", {
+        p_admin_user: sessionCreds.u, p_admin_pass: sessionCreds.p,
+        p_buyer_name: $("buyerName").value.trim(), p_buyer_email: $("buyerEmail").value.trim(), p_plan_type: $("planType").value,
+      });
+      if (!res.ok) return alert("Gagal membuat key: " + (res.error || "Error"));
+      $("createdMsg").innerHTML = `✅ Key Baru Siap Kirim: <span class="mono">${res.license_key}</span> <button class="btn-muted" style="margin-left:8px;padding:4px 10px;" onclick="copyKey('${res.license_key}')">Copy Key</button>`;
+      $("buyerName").value = ""; $("buyerEmail").value = "";
+      loadLicenses();
+    }
+
+    function renderFilteredLicenses() {
+      const q = ($("searchBox")?.value || "").trim().toLowerCase();
+      const list = q ? cachedLicenses.filter((l) => {
+        const devText = (l.devices || []).map((d) => `${d.device_id || ""} ${d.device_name || ""} ${d.platform || ""}`).join(" ");
+        return `${l.license_key || ""} ${l.buyer_name || ""} ${l.buyer_email || ""} ${l.plan_type || ""} ${devText}`.toLowerCase().includes(q);
+      }) : cachedLicenses;
+      if (!list.length) {
+        $("list").innerHTML = `<div style="margin-top:10px;color:#94a3b8;font-size:12px;">${q ? "Tidak ditemukan." : "Belum ada lisensi."}</div>`;
+        return;
+      }
+      $("list").innerHTML = list.map((l) => {
+        const devs = Array.isArray(l.devices) ? l.devices : [];
+        const devHtml = devs.length ? devs.map((d) => `<div style="margin-top:8px;padding:8px 10px;border-radius:10px;background:#0f172a;border:1px solid #1e293b;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <div style="display:flex;flex-direction:column;gap:3px;">
+            <div><span class="badge ${d.platform === "windows" ? "b-win" : "b-and"}">${(d.platform || "").toUpperCase()}</span> <strong style="font-size:12px;margin-left:4px;">${d.device_name || "Perangkat"}</strong> <span style="color:#64748b;font-size:11px;margin-left:8px;">Terakhir aktif: ${formatLastSeen(d.last_seen_at)}</span></div>
+            <div style="font-size:11px;color:#94a3b8;display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><span>ID Perangkat:</span> <span class="mono" style="font-size:11px;padding:1px 6px;border-radius:6px;background:#020617;border:1px solid #334155;color:#38bdf8;">${d.device_id || "-"}</span> <button class="btn-muted" style="padding:2px 7px;font-size:10px;" onclick="copyKey('${d.device_id || ""}')">Copy ID</button></div>
+          </div>
+          <button class="btn-muted" style="padding:4px 10px;font-size:11px;" onclick="resetDevice('${d.id}')">Reset Slot</button>
+        </div>`).join("") : `<span style="color:#94a3b8;font-size:12px;">Belum ada perangkat yang aktivasi (0/2 slot).</span>`;
+        return `<div class="lic-item">
+          <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:center;">
+            <div>
+              <span class="mono">${l.license_key}</span>
+              <button class="btn-muted" style="margin:0 6px;padding:2px 8px;font-size:10px;" onclick="copyKey('${l.license_key}')">Copy</button>
+              <span class="badge ${l.status === "active" ? "b-active" : "b-revoked"}">${l.status.toUpperCase()}</span>
+              <span class="badge b-win">${l.plan_type}</span>
+              <div style="margin-top:4px;color:#94a3b8;font-size:12px;">${l.buyer_name || "-"} • ${l.buyer_email || "-"}</div>
+            </div>
+            <button class="btn-danger" onclick="toggleStatus('${l.id}', '${l.status === "active" ? "revoked" : "active"}')">${l.status === "active" ? "Blokir Key" : "Aktifkan Lagi"}</button>
+          </div>
+          <div style="margin-top:8px;padding-top:8px;border-top:1px solid #1e293b;">${devHtml}</div>
+        </div>`;
+      }).join("");
+    }
+
+    async function loadLicenses() {
+      const res = await callRpc("admin_list_licenses", { p_admin_user: sessionCreds.u, p_admin_pass: sessionCreds.p });
+      if (!res.ok) return ($("list").innerHTML = `<div style="margin-top:10px;color:#fda4af;font-size:12px;">⚠️ ${res.error}</div>`);
+      cachedLicenses = res.licenses || [];
+      $("stTotal").textContent = cachedLicenses.length;
+      $("stActive").textContent = cachedLicenses.filter((x) => x.status === "active").length;
+      $("stDevices").textContent = cachedLicenses.reduce((sum, x) => sum + ((x.devices && x.devices.length) || 0), 0);
+      renderFilteredLicenses();
+    }
+
+    async function resetDevice(id) {
+      if (!confirm("Reset slot perangkat ini?")) return;
+      await callRpc("admin_reset_license_device", { p_admin_user: sessionCreds.u, p_admin_pass: sessionCreds.p, p_device_row_id: id });
+      loadLicenses();
+    }
+
+    async function toggleStatus(id, status) {
+      await callRpc("admin_toggle_license_status", { p_admin_user: sessionCreds.u, p_admin_pass: sessionCreds.p, p_license_id: id, p_status: status });
+      loadLicenses();
+    }
+
+    // ---- DYNAMIC OTA: TUTORIAL, SKILL, AFFILIATE ----
+    async function loadDynamicContent() {
+      const res = await callRpc("get_dynamic_app_content", {});
+      if (!res.ok) {
+        $("tutList").innerHTML = `<div style="color:#fda4af;font-size:12px;">⚠️ Jalankan SQL Bagian 4 (supabase-schema.sql) di SQL Editor Supabase dulu ya Bos!</div>`;
+        $("skList").innerHTML = $("tutList").innerHTML;
+        return;
+      }
+      const tuts = res.tutorials || [];
+      $("tutCount").textContent = tuts.length;
+      $("tutList").innerHTML = tuts.length ? tuts.map((t) => `<div class="lic-item" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+        <div><span class="badge b-win">${t.category || "Umum"}</span> <strong style="font-size:13px;margin-left:6px;">${t.title}</strong><div style="font-size:11px;color:#38bdf8;margin-top:3px;">${t.videoUrl}</div><div style="font-size:11px;color:#94a3b8;margin-top:2px;">${t.description || ""}</div></div>
+        <button class="btn-danger" onclick="deleteTutorial('${t.id}')">Hapus</button>
+      </div>`).join("") : `<div style="color:#94a3b8;font-size:12px;">Belum ada video tutorial.</div>`;
+
+      const skills = res.skills || [];
+      $("skCount").textContent = skills.length;
+      $("skList").innerHTML = skills.length ? skills.map((s) => `<div class="lic-item" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+        <div><span class="badge b-and">${s.badge || "ONLINE"}</span> <strong style="font-size:13px;margin-left:6px;">${s.name}</strong> <span class="mono" style="font-size:11px;margin-left:6px;">${s.filename}</span><div style="font-size:11px;color:#94a3b8;margin-top:3px;">${s.description || ""}</div></div>
+        <button class="btn-danger" onclick="deleteSkill('${s.id}')">Hapus</button>
+      </div>`).join("") : `<div style="color:#94a3b8;font-size:12px;">Belum ada Skill OTA tambahan di Supabase.</div>`;
+
+      const a = res.affiliate || {};
+      $("affHeadline").value = a.headline || "";
+      $("affCommission").value = a.commissionText || "";
+      $("affLynkUrl").value = a.lynkUrl || "";
+      $("affPromoUrl").value = a.promoKitUrl || "";
+      const prods = Array.isArray(a.extraProducts) ? a.extraProducts : [];
+      $("affProducts").value = prods.map((p) => `${p.name || ""} | ${p.commission || ""} | ${p.url || ""}`).join("\n");
+    }
+
+    async function addTutorial() {
+      const title = $("tutTitle").value.trim(), url = $("tutUrl").value.trim();
+      if (!title || !url) return alert("Judul dan Link Video wajib diisi!");
+      const res = await callRpc("admin_add_tutorial", {
+        p_admin_user: sessionCreds.u, p_admin_pass: sessionCreds.p,
+        p_title: title, p_video_url: url, p_description: $("tutDesc").value.trim(), p_category: $("tutCat").value.trim() || "Umum",
+      });
+      if (!res.ok) return alert("Gagal: " + (res.error || "Pastikan SQL Bagian 4 sudah di-Run di Supabase."));
+      $("tutTitle").value = ""; $("tutUrl").value = ""; $("tutDesc").value = "";
+      loadDynamicContent();
+    }
+
+    async function deleteTutorial(id) {
+      if (!confirm("Hapus video tutorial ini dari semua aplikasi pembeli?")) return;
+      await callRpc("admin_delete_tutorial", { p_admin_user: sessionCreds.u, p_admin_pass: sessionCreds.p, p_id: id });
+      loadDynamicContent();
+    }
+
+    async function addSkill() {
+      const name = $("skName").value.trim(), filename = $("skFile").value.trim(), content = $("skContent").value.trim();
+      if (!name || !filename || !content) return alert("Nama Skill, Nama File .md, dan Isi Skill wajib diisi!");
+      const res = await callRpc("admin_add_skill", {
+        p_admin_user: sessionCreds.u, p_admin_pass: sessionCreds.p,
+        p_name: name, p_filename: filename.endsWith(".md") ? filename : filename + ".md",
+        p_description: $("skDesc").value.trim(), p_content: content, p_badge: $("skBadge").value.trim() || "UPDATE ONLINE",
+      });
+      if (!res.ok) return alert("Gagal: " + (res.error || "Pastikan SQL Bagian 4 sudah di-Run di Supabase."));
+      $("skName").value = ""; $("skFile").value = ""; $("skDesc").value = ""; $("skContent").value = "";
+      loadDynamicContent();
+    }
+
+    async function deleteSkill(id) {
+      if (!confirm("Hapus Skill OTA ini?")) return;
+      await callRpc("admin_delete_skill", { p_admin_user: sessionCreds.u, p_admin_pass: sessionCreds.p, p_id: id });
+      loadDynamicContent();
+    }
+
+    async function saveAffiliateConfig() {
+      const lines = $("affProducts").value.split("\n").map((l) => l.trim()).filter(Boolean);
+      const extraProducts = lines.map((l) => {
+        const [name, commission, url] = l.split("|").map((x) => (x || "").trim());
+        return { name: name || "Produk", commission: commission || "", url: url || "" };
+      });
+      const res = await callRpc("admin_save_affiliate_config", {
+        p_admin_user: sessionCreds.u, p_admin_pass: sessionCreds.p,
+        p_headline: $("affHeadline").value.trim(), p_commission_text: $("affCommission").value.trim(),
+        p_lynk_url: $("affLynkUrl").value.trim(), p_promo_kit_url: $("affPromoUrl").value.trim(),
+        p_extra_products: extraProducts,
+      });
+      if (!res.ok) return alert("Gagal menyimpan: " + (res.error || "Error"));
+      $("affMsg").textContent = "✅ Tersimpan & langsung LIVE di semua aplikasi Windows & Android!";
+      setTimeout(() => ($("affMsg").textContent = ""), 4000);
+    }
+
+    function toggleResetHelp() {
+      $("resetHelpBox").classList.toggle("hidden");
+    }
+
+    async function copyResetSql() {
+      const np = ($("resetNewPass").value || "onemaker2026").trim().replace(/'/g, "''");
+      const sql = `insert into public.admin_config (key, value) values ('admin_username', 'admin'), ('admin_password', '${np}') on conflict (key) do update set value = excluded.value;`;
+      try {
+        await navigator.clipboard.writeText(sql);
+        alert("✓ SQL Reset Password tersalin!\n\nPaste & klik RUN di Supabase SQL Editor, lalu login dengan:\nUsername: admin\nPassword: " + np);
+      } catch (_) {
+        prompt("Salin SQL ini lalu Run di Supabase SQL Editor:", sql);
+      }
+    }
+
+    function toggleChangePassModal() {
+      $("changePassCard").classList.toggle("hidden");
+      $("cpMsg").textContent = "";
+    }
+
+    async function handleChangeAdminPassword() {
+      const newUser = $("cpNewUser").value.trim() || sessionCreds.u;
+      const oldPass = $("cpOldPass").value.trim();
+      const newPass = $("cpNewPass").value.trim();
+      if (!oldPass || !newPass) {
+        $("cpMsg").style.color = "#fda4af";
+        $("cpMsg").textContent = "⚠️ Password lama dan password baru wajib diisi!";
+        return;
+      }
+      const res = await callRpc("admin_change_password", {
+        p_old_user: sessionCreds.u,
+        p_old_pass: oldPass,
+        p_new_user: newUser,
+        p_new_pass: newPass,
+      });
+      if (!res.ok) {
+        $("cpMsg").style.color = "#fda4af";
+        $("cpMsg").textContent = "⚠️ " + (res.error || "Gagal ganti password. Pastikan SQL admin_change_password sudah di-Run di Supabase.");
+        return;
+      }
+      sessionCreds = { u: newUser.toLowerCase(), p: newPass };
+      sessionStorage.setItem("om_admin_session", JSON.stringify(sessionCreds));
+      $("adminLabel").textContent = sessionCreds.u;
+      $("cpOldPass").value = "";
+      $("cpNewPass").value = "";
+      $("cpMsg").style.color = "#6ee7b7";
+      $("cpMsg").textContent = "✅ Password admin berhasil diperbarui!";
+    }
+
+    if (sessionCreds) showDashboard();
+  </script>
+</body>
+</html>

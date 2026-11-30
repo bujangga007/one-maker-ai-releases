@@ -242,30 +242,65 @@
     }
 
     async function callRpc(fn, body) {
-      const res = await fetch(`${SB_URL}/rest/v1/rpc/${fn}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", apikey: SB_PUB },
-        body: JSON.stringify(body || {}),
-      });
-      return res.json().catch(() => ({ ok: false, error: "Respon server tidak valid (HTTP " + res.status + ")" }));
+      const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), 12000) : null;
+      try {
+        const res = await fetch(`${SB_URL}/rest/v1/rpc/${fn}`, {
+          method: "POST",
+          mode: "cors",
+          headers: {
+            "Content-Type": "application/json",
+            apikey: SB_PUB,
+            Authorization: "Bearer " + SB_PUB,
+          },
+          signal: ctrl ? ctrl.signal : undefined,
+          body: JSON.stringify(body || {}),
+        });
+        if (timer) clearTimeout(timer);
+        const text = await res.text();
+        try {
+          return JSON.parse(text);
+        } catch (_) {
+          return { ok: false, error: "Respon server tidak valid (HTTP " + res.status + ")" };
+        }
+      } catch (err) {
+        if (timer) clearTimeout(timer);
+        return {
+          ok: false,
+          error:
+            err && err.name === "AbortError"
+              ? "Koneksi ke server Supabase timeout (12 detik). Cek sinyal / matikan Private Relay iPhone."
+              : "Gagal konek ke Supabase: " + ((err && err.message) || "Network Error"),
+        };
+      }
     }
 
     async function handleAdminLogin(e) {
       e.preventDefault();
       $("loginErr").style.display = "none";
+      $("loginBtn").disabled = true;
       $("loginBtn").textContent = "Memverifikasi...";
-      const u = $("loginUser").value.trim();
-      const p = $("loginPass").value.trim();
-      const res = await callRpc("admin_portal_login", { p_admin_user: u, p_admin_pass: p });
-      $("loginBtn").textContent = "Masuk Dashboard Admin";
-      if (!res.ok) {
-        $("loginErr").textContent = res.error || "Login gagal.";
+      try {
+        const u = $("loginUser").value.trim();
+        const p = $("loginPass").value.trim();
+        const res = await callRpc("admin_portal_login", { p_admin_user: u, p_admin_pass: p });
+        if (!res || !res.ok) {
+          $("loginErr").textContent = (res && res.error) || "Login gagal.";
+          $("loginErr").style.display = "block";
+          return;
+        }
+        sessionCreds = { u, p };
+        try {
+          sessionStorage.setItem("om_admin_session", JSON.stringify(sessionCreds));
+        } catch (_) {}
+        showDashboard();
+      } catch (err) {
+        $("loginErr").textContent = "Error: " + ((err && err.message) || "Gagal login di browser ini.");
         $("loginErr").style.display = "block";
-        return;
+      } finally {
+        $("loginBtn").disabled = false;
+        $("loginBtn").textContent = "Masuk Dashboard Admin";
       }
-      sessionCreds = { u, p };
-      sessionStorage.setItem("om_admin_session", JSON.stringify(sessionCreds));
-      showDashboard();
     }
 
     function logoutAdmin() {

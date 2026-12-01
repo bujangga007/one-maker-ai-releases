@@ -100,6 +100,7 @@
 
     <div class="tabs">
       <button class="tab-btn active" id="tabBtn-license" onclick="switchTab('license')">🔑 Lisensi &amp; Perangkat</button>
+      <button class="tab-btn" id="tabBtn-motion" onclick="switchTab('motion')">🎨 Gaya Motion Graphic</button>
       <button class="tab-btn" id="tabBtn-tutorial" onclick="switchTab('tutorial')">🎓 Kelola Tutorial</button>
       <button class="tab-btn" id="tabBtn-skill" onclick="switchTab('skill')">✨ Kelola Skill Claude</button>
       <button class="tab-btn" id="tabBtn-affiliate" onclick="switchTab('affiliate')">🤝 Kelola Affiliate</button>
@@ -224,6 +225,65 @@
         </div>
       </div>
     </div>
+
+    <!-- TAB 5: KELOLA GAYA MOTION GRAPHIC (16 GAYA VIRAL + CUSTOM) -->
+    <div id="tab-motion" class="hidden">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <strong id="mgFormTitle">+ Tambah / Edit Gaya Motion Graphic (Sinkron ke Dashboard User)</strong>
+          <button class="btn-muted" onclick="resetMotionForm()" style="font-size:11px;padding:5px 10px;">Reset Form</button>
+        </div>
+        <input type="hidden" id="mgEditId" value="" />
+        <div class="row">
+          <input id="mgName" placeholder="Nama Gaya (mis. Pixel Art, Clay 3D, Siluet / Pelita)" />
+          <input id="mgOrder" type="number" placeholder="Urutan (1, 2, 3...)" value="1" style="max-width:130px;" />
+          <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#6ee7b7;cursor:pointer;white-space:nowrap;">
+            <input type="checkbox" id="mgActive" style="width:auto;" />
+            <span>Tampilkan ke User (Aktif)</span>
+          </label>
+        </div>
+        <div class="row">
+          <input id="mgDesc" placeholder="Deskripsi singkat gaya (tampil di kartu user)" />
+        </div>
+        <div class="row">
+          <textarea id="mgPrompt" rows="3" placeholder="Instruksi & arahan prompt AI khusus untuk gaya ini..."></textarea>
+        </div>
+        <div class="row">
+          <button class="btn-primary" onclick="saveMotionStyle()">💾 Simpan Gaya Motion Graphic</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <strong>Daftar Gaya Motion Graphic (<span id="mgCount">0</span> Total • <span id="mgActiveCount" style="color:#34d399;">0</span> Aktif di User)</strong>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn-muted" onclick="bulkToggleMotionStyles(true)" style="font-size:11px;padding:5px 10px;color:#6ee7b7;">Aktifkan Semua</button>
+            <button class="btn-muted" onclick="bulkToggleMotionStyles(false)" style="font-size:11px;padding:5px 10px;color:#fda4af;">Nonaktifkan Semua</button>
+            <button class="btn-muted" onclick="loadMotionStyles()" style="font-size:11px;padding:5px 10px;">Refresh</button>
+          </div>
+        </div>
+        <div id="mgList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL KONFIRMASI HAPUS LISENSI PERMANEN (BAGIAN H) -->
+  <div id="deleteLicModal" style="display:none;position:fixed;inset:0;background:rgba(2,6,23,.82);z-index:999;align-items:center;justify-content:center;padding:16px;">
+    <div style="max-width:460px;width:100%;background:#0f172a;border:1px solid #f43f5e;border-radius:16px;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.6);">
+      <h3 style="margin:0 0 8px;color:#fda4af;font-size:16px;">⚠️ Konfirmasi Hapus Lisensi Permanen</h3>
+      <p style="margin:0 0 12px;font-size:12px;color:#cbd5e1;line-height:1.5;">
+        Tindakan <strong>HAPUS</strong> berbeda dengan <em>Reset Slot</em> (lepas perangkat) atau <em>Blokir</em> (nonaktif sementara). Lisensi ini akan dihapus permanen dan <strong>tidak dapat digunakan kembali</strong> (riwayat audit tetap tersimpan aman).
+      </p>
+      <div id="delLicInfo" style="padding:10px 12px;border-radius:10px;background:#020617;border:1px solid #334155;font-size:12px;line-height:1.6;margin-bottom:12px;"></div>
+      <div style="margin-bottom:12px;">
+        <label style="font-size:11px;color:#fda4af;display:block;margin-bottom:4px;">Ketik kata <strong>HAPUS</strong> untuk konfirmasi penghapusan:</label>
+        <input id="delLicConfirmInput" placeholder="Ketik HAPUS di sini..." />
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button class="btn-muted" onclick="closeDeleteLicModal()">Batal</button>
+        <button class="btn-danger" id="delLicConfirmBtn" onclick="confirmDeleteLicense()">🗑️ Hapus Permanen</button>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -235,7 +295,7 @@
     try { sessionCreds = JSON.parse(sessionStorage.getItem("om_admin_session") || "null"); } catch (_) {}
 
     function switchTab(name) {
-      ["license", "tutorial", "skill", "affiliate"].forEach((t) => {
+      ["license", "motion", "tutorial", "skill", "affiliate"].forEach((t) => {
         $("tab-" + t).classList.toggle("hidden", t !== name);
         $("tabBtn-" + t).classList.toggle("active", t === name);
       });
@@ -320,6 +380,7 @@
 
     function refreshAllTabs() {
       loadLicenses();
+      loadMotionStyles();
       loadDynamicContent();
     }
 
@@ -374,7 +435,10 @@
               <span class="badge b-win">${l.plan_type}</span>
               <div style="margin-top:4px;color:#94a3b8;font-size:12px;">${l.buyer_name || "-"} • ${l.buyer_email || "-"}</div>
             </div>
-            <button class="btn-danger" onclick="toggleStatus('${l.id}', '${l.status === "active" ? "revoked" : "active"}')">${l.status === "active" ? "Blokir Key" : "Aktifkan Lagi"}</button>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+              <button class="btn-muted" style="padding:7px 11px;font-size:12px;" onclick="toggleStatus('${l.id}', '${l.status === "active" ? "revoked" : "active"}')">${l.status === "active" ? "Blokir Key" : "Aktifkan Lagi"}</button>
+              <button class="btn-danger" style="padding:7px 11px;font-size:12px;" onclick="openDeleteLicModal('${l.id}')">🗑️ Hapus</button>
+            </div>
           </div>
           <div style="margin-top:8px;padding-top:8px;border-top:1px solid #1e293b;">${devHtml}</div>
         </div>`;
@@ -400,6 +464,192 @@
     async function toggleStatus(id, status) {
       await callRpc("admin_toggle_license_status", { p_admin_user: sessionCreds.u, p_admin_pass: sessionCreds.p, p_license_id: id, p_status: status });
       loadLicenses();
+    }
+
+    // ---- HAPUS LISENSI PERMANEN (MODAL KONFIRMASI + VALIDASI BACKEND + AUDIT LOG) ----
+    let pendingDeleteLicId = null;
+    function openDeleteLicModal(id) {
+      const lic = cachedLicenses.find((x) => x.id === id);
+      if (!lic) return;
+      pendingDeleteLicId = id;
+      const devCount = Array.isArray(lic.devices) ? lic.devices.length : 0;
+      $("delLicInfo").innerHTML = `
+        <div><strong>Kode Lisensi:</strong> <span class="mono">${lic.license_key}</span></div>
+        <div><strong>Pembeli:</strong> ${lic.buyer_name || "-"} (${lic.buyer_email || "-"})</div>
+        <div><strong>Paket &amp; Status:</strong> ${lic.plan_type || "-"} • ${(lic.status || "").toUpperCase()}</div>
+        <div><strong>Perangkat Terhubung:</strong> ${devCount} perangkat (ikut dilepas otomatis)</div>
+      `;
+      $("delLicConfirmInput").value = "";
+      $("deleteLicModal").style.display = "flex";
+    }
+
+    function closeDeleteLicModal() {
+      pendingDeleteLicId = null;
+      $("deleteLicModal").style.display = "none";
+    }
+
+    async function confirmDeleteLicense() {
+      if (!pendingDeleteLicId) return;
+      const typed = ($("delLicConfirmInput").value || "").trim().toUpperCase();
+      if (typed !== "HAPUS") {
+        alert("Ketik kata HAPUS (huruf besar) untuk konfirmasi penghapusan permanen.");
+        return;
+      }
+      const btn = $("delLicConfirmBtn");
+      btn.disabled = true;
+      btn.textContent = "Menghapus...";
+      try {
+        const res = await callRpc("admin_delete_license", {
+          p_admin_user: sessionCreds.u,
+          p_admin_pass: sessionCreds.p,
+          p_license_id: pendingDeleteLicId,
+        });
+        if (!res || !res.ok) {
+          alert("Gagal menghapus lisensi: " + ((res && res.error) || "Pastikan SQL Bagian 6 sudah dijalankan di Supabase."));
+          return;
+        }
+        closeDeleteLicModal();
+        loadLicenses();
+        alert(`✅ Lisensi ${res.deleted_key || ""} berhasil dihapus permanen & tercatat di Audit Log.`);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🗑️ Hapus Permanen";
+      }
+    }
+
+    // ---- KELOLA GAYA MOTION GRAPHIC (BAGIAN G — TERPUSAT DI PORTAL ADMIN) ----
+    let cachedMotionStyles = [];
+    function resetMotionForm() {
+      $("mgEditId").value = "";
+      $("mgName").value = "";
+      $("mgDesc").value = "";
+      $("mgPrompt").value = "";
+      $("mgOrder").value = String((cachedMotionStyles.length || 0) + 1);
+      $("mgActive").checked = false;
+      $("mgFormTitle").textContent = "+ Tambah / Edit Gaya Motion Graphic (Sinkron ke Dashboard User)";
+    }
+
+    async function loadMotionStyles() {
+      const res = await callRpc("admin_list_motion_styles", {
+        p_admin_user: sessionCreds.u,
+        p_admin_pass: sessionCreds.p,
+      });
+      if (!res || !res.ok) {
+        $("mgList").innerHTML = `<div style="color:#fda4af;font-size:12px;">⚠️ Jalankan SQL Bagian 6 (supabase-schema.sql) di SQL Editor Supabase dulu ya Bos!</div>`;
+        return;
+      }
+      cachedMotionStyles = res.styles || [];
+      $("mgCount").textContent = cachedMotionStyles.length;
+      $("mgActiveCount").textContent = cachedMotionStyles.filter((x) => x.is_active).length;
+      $("mgList").innerHTML = cachedMotionStyles.length
+        ? cachedMotionStyles.map((s, idx) => `<div class="lic-item" style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;">
+            <div style="flex:1;min-width:220px;">
+              <div>
+                <span class="badge ${s.is_active ? "b-active" : "b-revoked"}">${s.is_active ? "AKTIF DI USER" : "NONAKTIF"}</span>
+                <span class="badge b-win" style="margin-left:4px;">#${s.sort_order}</span>
+                <strong style="font-size:13px;margin-left:6px;">${s.name}</strong>
+              </div>
+              <div style="font-size:11px;color:#cbd5e1;margin-top:4px;">${s.description || "-"}</div>
+              <div style="font-size:10.5px;color:#94a3b8;margin-top:3px;font-family:monospace;">Prompt: ${s.prompt_instruction || "-"}</div>
+            </div>
+            <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
+              <button class="btn-muted" style="padding:4px 8px;font-size:11px;" onclick="moveMotionStyle(${idx}, -1)" title="Naikkan urutan">▲</button>
+              <button class="btn-muted" style="padding:4px 8px;font-size:11px;" onclick="moveMotionStyle(${idx}, 1)" title="Turunkan urutan">▼</button>
+              <button class="btn-muted" style="padding:4px 9px;font-size:11px;color:${s.is_active ? "#fda4af" : "#6ee7b7"};" onclick="toggleMotionStyle('${s.id}')">${s.is_active ? "Nonaktifkan" : "Aktifkan"}</button>
+              <button class="btn-muted" style="padding:4px 9px;font-size:11px;color:#38bdf8;" onclick="editMotionStyle('${s.id}')">Edit</button>
+              <button class="btn-danger" style="padding:4px 9px;font-size:11px;" onclick="deleteMotionStyle('${s.id}', '${String(s.name || "").replace(/'/g, "")}')">Hapus</button>
+            </div>
+          </div>`).join("")
+        : `<div style="color:#94a3b8;font-size:12px;">Belum ada gaya Motion Graphic.</div>`;
+    }
+
+    function editMotionStyle(id) {
+      const s = cachedMotionStyles.find((x) => x.id === id);
+      if (!s) return;
+      $("mgEditId").value = s.id;
+      $("mgName").value = s.name || "";
+      $("mgDesc").value = s.description || "";
+      $("mgPrompt").value = s.prompt_instruction || "";
+      $("mgOrder").value = String(s.sort_order ?? 0);
+      $("mgActive").checked = Boolean(s.is_active);
+      $("mgFormTitle").textContent = "✏️ Edit Gaya Motion Graphic: " + s.name;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    async function saveMotionStyle() {
+      const name = $("mgName").value.trim();
+      if (!name) return alert("Nama gaya wajib diisi!");
+      const res = await callRpc("admin_upsert_motion_style", {
+        p_admin_user: sessionCreds.u,
+        p_admin_pass: sessionCreds.p,
+        p_id: $("mgEditId").value || null,
+        p_name: name,
+        p_description: $("mgDesc").value.trim(),
+        p_prompt_instruction: $("mgPrompt").value.trim(),
+        p_is_active: $("mgActive").checked,
+        p_sort_order: parseInt($("mgOrder").value, 10) || 0,
+      });
+      if (!res || !res.ok) return alert("Gagal menyimpan gaya: " + ((res && res.error) || "Error"));
+      resetMotionForm();
+      loadMotionStyles();
+    }
+
+    async function toggleMotionStyle(id) {
+      const s = cachedMotionStyles.find((x) => x.id === id);
+      if (!s) return;
+      await callRpc("admin_upsert_motion_style", {
+        p_admin_user: sessionCreds.u,
+        p_admin_pass: sessionCreds.p,
+        p_id: s.id,
+        p_name: s.name,
+        p_description: s.description,
+        p_prompt_instruction: s.prompt_instruction,
+        p_is_active: !s.is_active,
+        p_sort_order: s.sort_order,
+      });
+      loadMotionStyles();
+    }
+
+    async function moveMotionStyle(idx, delta) {
+      const targetIdx = idx + delta;
+      if (targetIdx < 0 || targetIdx >= cachedMotionStyles.length) return;
+      const a = cachedMotionStyles[idx];
+      const b = cachedMotionStyles[targetIdx];
+      await callRpc("admin_upsert_motion_style", {
+        p_admin_user: sessionCreds.u, p_admin_pass: sessionCreds.p,
+        p_id: a.id, p_name: a.name, p_description: a.description, p_prompt_instruction: a.prompt_instruction,
+        p_is_active: a.is_active, p_sort_order: b.sort_order,
+      });
+      await callRpc("admin_upsert_motion_style", {
+        p_admin_user: sessionCreds.u, p_admin_pass: sessionCreds.p,
+        p_id: b.id, p_name: b.name, p_description: b.description, p_prompt_instruction: b.prompt_instruction,
+        p_is_active: b.is_active, p_sort_order: a.sort_order,
+      });
+      loadMotionStyles();
+    }
+
+    async function deleteMotionStyle(id, name) {
+      if (!confirm(`Hapus permanen gaya Motion Graphic "${name}"?`)) return;
+      await callRpc("admin_delete_motion_style", {
+        p_admin_user: sessionCreds.u,
+        p_admin_pass: sessionCreds.p,
+        p_id: id,
+      });
+      loadMotionStyles();
+    }
+
+    async function bulkToggleMotionStyles(activate) {
+      if (!confirm(activate ? "Aktifkan SEMUA gaya Motion Graphic agar tampil di dashboard user?" : "Nonaktifkan SEMUA gaya Motion Graphic (dashboard user jadi kosong)?")) return;
+      for (const s of cachedMotionStyles) {
+        if (Boolean(s.is_active) !== activate) {
+          await callRpc("admin_upsert_motion_style", {
+            p_admin_user: sessionCreds.u, p_admin_pass: sessionCreds.p,
+            p_id: s.id, p_name: s.name, p_description: s.description, p_prompt_instruction: s.prompt_instruction,
+            p_is_active: activate, p_sort_order: s.sort_order,
+          });
+        }
+      }
+      loadMotionStyles();
     }
 
     // ---- DYNAMIC OTA: TUTORIAL, SKILL, AFFILIATE ----
